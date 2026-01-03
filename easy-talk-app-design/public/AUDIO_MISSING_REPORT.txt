@@ -1,0 +1,21 @@
+AUDIO PACK REPORT
+Phrase keys total: 76
+English: wrote 58 phrase files; missing 18.
+Malay: wrote 62 phrase files; missing 14.
+Chinese: wrote 57 phrase files; missing 19.
+
+Missing phrase keys by language:
+
+[English missing]
+keep-change, hot-drink, iced-drink, takeaway, for-here, looks-delicious, how-to-go, near-far, call-grab, drop-me, parking-free, touch-n-go, printing, faculty-office, assignment, help, fire, call-family
+
+[Malay missing]
+how-are-you, what-like, keep-change, more-sugar, hot-drink, iced-drink, for-here, near-far, where-park, touch-n-go, printing, exam, assignment, fire
+
+[Chinese missing]
+keep-change, hot-drink, iced-drink, takeaway, for-here, looks-delicious, how-to-go, near-far, call-grab, drop-me, parking-free, touch-n-go, printing, faculty-office, assignment, help, not-well, fire, call-family
+
+Numbers missing:
+English: (none)
+Malay: (none)
+Chinese: (none)

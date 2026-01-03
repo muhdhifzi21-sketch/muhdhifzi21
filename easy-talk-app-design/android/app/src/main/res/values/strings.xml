@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">EasyTalk</string>
+    <string name="title_activity_main">EasyTalk</string>
+    <string name="package_name">com.king.easytalk</string>
+    <string name="custom_url_scheme">com.king.easytalk</string>
+</resources>
