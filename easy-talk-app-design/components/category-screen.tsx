@@ -11,6 +11,8 @@ import { LanguageSelector } from "@/components/language-selector"
 import { ThemeToggle } from "@/components/theme-toggle"
 import { Card } from "@/components/ui/card"
 import { useTextToSpeech } from "@/lib/use-text-to-speech"
+import { cn } from "@/lib/utils"
+import { playAudioByKey } from "@/lib/audio-player"
 
 interface CategoryScreenProps {
   category: "greetings" | "food" | "transport" | "campus" | "emergency"
@@ -27,18 +29,18 @@ export function CategoryScreen({ category, onNavigate, subcategories }: Category
 
   const tabs = Object.keys(subcategories || {})
   const [activeTab, setActiveTab] = useState(tabs[0] || "")
+  
+  // Track which specific number is "playing" to show the color change
+  const [activeNumberIndex, setActiveNumberIndex] = useState<number | null>(null)
 
   const getTabLabel = (tabKey: string) => {
-    // Try to get translation from the translations object
     const translationKey = tabKey as keyof typeof t
     if (t[translationKey]) {
       return t[translationKey] as string
     }
-    // Fallback to formatted tab name
     return formatTabName(tabKey)
   }
 
-  // Convert camelCase to Title Case
   const formatTabName = (name: string) => {
     return name
       .replace(/([A-Z])/g, " $1")
@@ -47,8 +49,20 @@ export function CategoryScreen({ category, onNavigate, subcategories }: Category
   }
 
   const currentPhrases = activeTab && subcategories[activeTab] ? subcategories[activeTab] : []
-
   const isNumbersTab = activeTab === "numbers"
+
+  const handlePlayNumber = (number: any, index: number) => {
+    // Logic Sync: Trigger the "isPlaying" state for the visual action
+    setActiveNumberIndex(index)
+    
+    // Audio Sync: Play the numeric .mp3 file (e.g., "1.mp3")
+    playAudioByKey(targetLang, String(number.num))
+
+    // Logic Sync: Reset after exactly 2000ms to match PhraseCard behavior
+    setTimeout(() => {
+      setActiveNumberIndex(null)
+    }, 2000)
+  }
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
@@ -60,7 +74,7 @@ export function CategoryScreen({ category, onNavigate, subcategories }: Category
         </div>
       </div>
 
-      {/* Tabs navigation for subcategories */}
+      {/* Tabs navigation */}
       {tabs.length > 1 && (
         <div className="bg-sky-100 dark:bg-slate-800 px-4 py-3 overflow-x-auto">
           <div className="flex gap-2 max-w-screen-xl mx-auto">
@@ -83,32 +97,68 @@ export function CategoryScreen({ category, onNavigate, subcategories }: Category
         </div>
       )}
 
-      {/* Content */}
+      {/* Content Area */}
       <div className="flex-1 overflow-auto p-4">
         {isNumbersTab ? (
+          /* PREVIEW 3 COLUMN GRID with ACTION CSS */
           <div className="grid grid-cols-3 gap-3 max-w-2xl mx-auto">
-            {currentPhrases.map((number, index) => (
-              <Card
-                key={index}
-                className="aspect-square p-4 flex flex-col items-center justify-center gap-2 cursor-pointer hover:shadow-lg transition-shadow bg-gradient-to-br from-[#60a5fa] to-[#3b82f6] dark:from-[#1e40af] dark:to-[#1e3a8a]"
-              >
-                <div className="text-4xl font-bold text-white">{number.num}</div>
-                <div className="text-center">
-                  <p className="text-xs text-white font-medium">{number[sourceLang]}</p>
-                  <p className="text-xs text-white/90 mt-1">{number[targetLang]}</p>
-                </div>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="mt-1 text-white hover:bg-white/20"
-                  onClick={() => speak(number[targetLang], targetLang)}
+            {currentPhrases.map((number, index) => {
+              const isPlaying = activeNumberIndex === index
+
+              return (
+                <Card
+                  key={index}
+                  onClick={() => handlePlayNumber(number, index)}
+                  className={cn(
+                    "aspect-square p-4 flex flex-col items-center justify-center gap-2 cursor-pointer transition-all duration-300 border-none",
+                    // Action Logic from PhraseCard:
+                    // If playing: Invert theme (Dark in Light mode, Light in Dark mode)
+                    isPlaying
+                      ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900 scale-[0.95] shadow-inner"
+                      : "bg-blue-100 text-foreground dark:bg-blue-900/30 hover:shadow-md"
+                  )}
                 >
-                  <Volume2 className="w-4 h-4" />
-                </Button>
-              </Card>
-            ))}
+                  {/* Number Value */}
+                  <div className={cn(
+                    "text-4xl font-bold transition-colors",
+                    isPlaying ? "text-white dark:text-slate-900" : "text-blue-600 dark:text-blue-400"
+                  )}>
+                    {number.num}
+                  </div>
+
+                  {/* Translations stacked vertically for 3-column view */}
+                  <div className="text-center">
+                    <p className={cn(
+                      "text-xs font-medium truncate transition-colors",
+                      isPlaying ? "text-white dark:text-slate-900" : "text-foreground"
+                    )}>
+                      {number[sourceLang]}
+                    </p>
+                    <p className={cn(
+                      "text-xs mt-1 truncate transition-colors",
+                      isPlaying ? "text-white/80 dark:text-slate-700" : "text-muted-foreground"
+                    )}>
+                      {number[targetLang]}
+                    </p>
+                  </div>
+
+                  {/* Volume Icon */}
+                  <Button 
+                    variant="ghost" 
+                    size="icon" 
+                    className={cn(
+                      "mt-1 transition-colors",
+                      isPlaying ? "text-white dark:text-slate-900" : "text-blue-500 hover:bg-blue-200/50"
+                    )}
+                  >
+                    <Volume2 className="w-4 h-4" />
+                  </Button>
+                </Card>
+              )
+            })}
           </div>
         ) : (
+          /* Standard Phrase Cards */
           <div className="grid gap-3 max-w-2xl mx-auto">
             {currentPhrases.map((phrase, index) => (
               <PhraseCard key={index} phrase={phrase} />
